@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Tenant & Client Onboarding Tracker</title>
+<style>
+:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#1c2433;--muted:#6b7585;--line:#e4e8f0;
+  --brand:#4f46e5;--green:#0f9d6b;--greenbg:#e3f6ee;
+  --v1:#94a3b8;--v2:#4f46e5;--up:#0f9d6b;--down:#d64545;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 40px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+h1{margin:0;font-size:24px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin-top:4px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:18px;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.filters select,.filters input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:140px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink)}
+.filters .grow{flex:1;min-width:200px}.filters .grow input{width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.kpi .lbl{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpi .val{font-size:32px;font-weight:700;margin:6px 0 2px;letter-spacing:-.5px}
+.kpi .note{color:var(--muted);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;letter-spacing:0}
+.badge.up{background:var(--greenbg);color:var(--up)}.badge.down{background:#fde8e8;color:var(--down)}.badge.flat{background:#eef1f6;color:var(--muted)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+.card h2{margin:0 0 12px;font-size:16px}
+.card h3{margin:14px 0 8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+svg{width:100%;height:auto;display:block}
+svg text{font-size:12px;fill:var(--muted)}svg .vt{fill:var(--ink);font-weight:700}
+svg rect.bar{cursor:pointer;transition:opacity .15s}svg rect.bar:hover{opacity:.75}
+.hb{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center;margin:7px 0;cursor:pointer}
+.hb .hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .ht{background:#eef1f6;border-radius:6px;height:14px;overflow:hidden}
+.hb .hf{height:100%;border-radius:6px;transition:width .4s,opacity .15s}
+.hb:hover .hf{opacity:.75}.hb b{text-align:right}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--brand)}
+td.n,th.n{text-align:right}
+tbody tr:hover{background:#f8f9fd}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.v1{background:#eef1f6;color:#55627a}.pill.v2{background:#eceafd;color:var(--brand)}
+.app{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600;background:#e8f4fb;color:#17719c;border:1px solid #cfe6f3;white-space:nowrap}
+.tag{display:inline-block;background:#f1f4f8;border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0;font-size:12px;white-space:nowrap}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:28px}
+#tip{position:fixed;pointer-events:none;background:#1c2433;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c2433;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none}
+@media print{
+  body{background:#fff}.noprint{display:none!important}.wrap{padding:0;max-width:none}
+  .card{box-shadow:none;break-inside:avoid}.charts{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Weekly Tenant &amp; Client Onboarding Tracker</h1>
+      <div class="sub" id="period">Report period</div>
+    </div>
+    <button class="btn noprint" onclick="window.print()">🖨 Print / Export PDF</button>
+  </header>
+
+  <section class="filters noprint">
+    <label>Report Week<select id="fWeek"></select></label>
+    <label>Environment<select id="fEnv"></select></label>
+    <label>Application<select id="fApp"></select></label>
+    <label>Privilege<select id="fPriv"></select></label>
+    <label class="grow">Search Client / Submitter<input id="fSearch" type="search" placeholder="e.g. Acme or Priya"></label>
+  </section>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="lbl">Total Tenants Onboarded</div><div class="val" id="k1">0</div><div class="note" id="k1n"></div></div>
+    <div class="card kpi"><div class="lbl">By Application</div><div class="val" id="k2">0</div><div class="note" id="k2n"></div></div>
+    <div class="card kpi"><div class="lbl">Total Users Added</div><div class="val" id="k3">0</div><div class="note" id="k3n"></div></div>
+    <div class="card kpi"><div class="lbl">V2 Adoption Rate</div><div class="val" id="k4">0%</div><div class="note" id="k4n"></div></div>
+  </section>
+
+  <section class="charts">
+    <div class="card">
+      <h2>Onboarding Breakdown by Application</h2>
+      <div class="legend"><span><i style="background:var(--v1)"></i>V1</span><span><i style="background:var(--v2)"></i>V2</span></div>
+      <div id="chart1"></div>
+    </div>
+    <div class="card">
+      <h2>Privilege Distribution &amp; User Provisioning</h2>
+      <h3>Privileges assigned (tenants)</h3><div id="chart2a"></div>
+      <h3>Users added per requester</h3><div id="chart2b"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Detailed Onboarding Log</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th class="s" data-k="tenantName">Tenant / Client <span class="ar"></span></th>
+          <th>Environment</th><th>Application</th><th>Submitted By</th>
+          <th class="s" data-k="jiraCreatedDate">Jira Created <span class="ar"></span></th>
+          <th class="s n" data-k="usersAdded">Users Added <span class="ar"></span></th>
+          <th>Privileges Assigned</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <span id="count"></span>
+      <button class="btn ghost noprint" id="copyBtn">📋 Copy JSON Template</button>
+    </div>
+  </section>
+</div>
+<div id="tip"></div><div id="toast"></div>
+
+<script>
+/* =====================================================================
+   DROPDOWN OPTIONS (edit here to add or rename choices)
+   ---------------------------------------------------------------------
+   The filter dropdowns, charts and KPIs are built from these lists.
+   Any new value that appears in your data is also added automatically.
+   ===================================================================== */
+const CONFIG = {
+  environments: ["V1", "V2"],
+  applications: ["Upfront Income", "Prequal", "Broker Portal"],
+  privileges:   ["Admin", "Manager", "Access Manager", "NQM User"]
+};
+
+/* =====================================================================
+   PASTE NEXT WEEK'S DATA HERE
+   ---------------------------------------------------------------------
+   Replace the whole array below (everything between the [ and ]) with
+   your new records. Keep exactly these 7 fields per record:
+     tenantName, environment ("V1"|"V2"),
+     application ("Upfront Income"|"Prequal"|"Broker Portal"),
+     submittedBy, jiraCreatedDate (YYYY-MM-DD), usersAdded (number),
+     privilegesAssigned (array: "Admin","Manager","Access Manager","NQM User").
+   Tip: keep the previous week's records in the array too, and the
+   dashboard will calculate the week-over-week (WoW) change for you.
+   The week dropdown builds itself from the dates in your data.
+   ===================================================================== */
+const ONBOARDING_DATA = [
+  {"tenantName":"Acme Logistics","environment":"V2","application":"Upfront Income","submittedBy":"Priya Nair","jiraCreatedDate":"2026-11-23","usersAdded":42,"privilegesAssigned":["Admin","Manager","Access Manager"]},
+  {"tenantName":"BrightPath Health","environment":"V2","application":"Prequal","submittedBy":"Rahul Menon","jiraCreatedDate":"2026-11-23","usersAdded":8,"privilegesAssigned":["Admin","NQM User"]},
+  {"tenantName":"Cobalt Retail","environment":"V1","application":"Broker Portal","submittedBy":"Priya Nair","jiraCreatedDate":"2026-11-24","usersAdded":27,"privilegesAssigned":["Admin","Manager","NQM User"]},
+  {"tenantName":"Delta Financial","environment":"V2","application":"Upfront Income","submittedBy":"Ananya Iyer","jiraCreatedDate":"2026-11-25","usersAdded":65,"privilegesAssigned":["Admin","Manager","Access Manager","NQM User"]},
+  {"tenantName":"EverGreen Edu","environment":"V1","application":"Prequal","submittedBy":"Rahul Menon","jiraCreatedDate":"2026-11-25","usersAdded":12,"privilegesAssigned":["Manager","NQM User"]},
+  {"tenantName":"Fusion Telecom","environment":"V2","application":"Broker Portal","submittedBy":"Ananya Iyer","jiraCreatedDate":"2026-11-26","usersAdded":15,"privilegesAssigned":["Admin","Access Manager"]},
+  {"tenantName":"GreenLeaf Foods","environment":"V1","application":"Upfront Income","submittedBy":"Karthik Raj","jiraCreatedDate":"2026-11-26","usersAdded":31,"privilegesAssigned":["Admin","Manager","NQM User"]},
+  {"tenantName":"Helix Biotech","environment":"V2","application":"Prequal","submittedBy":"Priya Nair","jiraCreatedDate":"2026-11-27","usersAdded":54,"privilegesAssigned":["Admin","Manager","Access Manager","NQM User"]},
+  {"tenantName":"Indigo Travel","environment":"V2","application":"Broker Portal","submittedBy":"Karthik Raj","jiraCreatedDate":"2026-11-27","usersAdded":9,"privilegesAssigned":["Manager","NQM User"]},
+  {"tenantName":"Juniper Insurance","environment":"V2","application":"Prequal","submittedBy":"Ananya Iyer","jiraCreatedDate":"2026-11-28","usersAdded":38,"privilegesAssigned":["Admin","Manager","NQM User"]},
+  {"tenantName":"Kestrel Media","environment":"V1","application":"Upfront Income","submittedBy":"Rahul Menon","jiraCreatedDate":"2026-11-16","usersAdded":22,"privilegesAssigned":["Admin","Manager"]},
+  {"tenantName":"Lumen Energy","environment":"V1","application":"Broker Portal","submittedBy":"Priya Nair","jiraCreatedDate":"2026-11-17","usersAdded":10,"privilegesAssigned":["Admin","NQM User"]},
+  {"tenantName":"Meridian Bank","environment":"V1","application":"Prequal","submittedBy":"Karthik Raj","jiraCreatedDate":"2026-11-18","usersAdded":47,"privilegesAssigned":["Admin","Manager","Access Manager"]},
+  {"tenantName":"Nimbus Cloud","environment":"V2","application":"Upfront Income","submittedBy":"Ananya Iyer","jiraCreatedDate":"2026-11-19","usersAdded":7,"privilegesAssigned":["Admin","Access Manager"]},
+  {"tenantName":"Orbit Mobility","environment":"V2","application":"Broker Portal","submittedBy":"Rahul Menon","jiraCreatedDate":"2026-11-20","usersAdded":29,"privilegesAssigned":["Admin","Manager","NQM User"]}
+];
+/* ===================== END OF DATA SECTION ===================== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const utc = s => new Date(s + 'T00:00:00Z');
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const weekStart = s => { const d = utc(s); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return iso(d); };
+const fmt = (s, y) => utc(s).toLocaleDateString('en-GB', {day:'numeric', month:'short', year: y ? 'numeric' : undefined, timeZone:'UTC'});
+const sum = a => a.reduce((x, y) => x + y, 0);
+const uniq = (a, b) => [...new Set([...a, ...b])];
+
+/* Option lists = CONFIG values + anything extra found in the data */
+const LISTS = {
+  env:  uniq(CONFIG.environments, ONBOARDING_DATA.map(r => r.environment)),
+  app:  uniq(CONFIG.applications, ONBOARDING_DATA.map(r => r.application)),
+  priv: uniq(CONFIG.privileges, ONBOARDING_DATA.flatMap(r => r.privilegesAssigned))
+};
+const state = { sortKey: 'jiraCreatedDate', dir: -1 };
+const weeks = [...new Set(ONBOARDING_DATA.map(r => weekStart(r.jiraCreatedDate)))].sort().reverse();
+
+/* ---- Build dropdowns ---- */
+const fill = (id, vals) => { $(id).innerHTML = '<option value="All">All</option>' + vals.map(v => `<option>${esc(v)}</option>`).join(''); };
+fill('#fEnv', LISTS.env); fill('#fApp', LISTS.app); fill('#fPriv', LISTS.priv);
+$('#fWeek').innerHTML = weeks.map(w => `<option value="${w}">${fmt(w)} – ${fmt(addDays(w, 6), true)}</option>`).join('') + '<option value="all">All weeks</option>';
+
+/* ---- Filtering ---- */
+function matches(r) {
+  const env = $('#fEnv').value, app = $('#fApp').value, pr = $('#fPriv').value, q = $('#fSearch').value.trim().toLowerCase();
+  if (env !== 'All' && r.environment !== env) return false;
+  if (app !== 'All' && r.application !== app) return false;
+  if (pr !== 'All' && !r.privilegesAssigned.includes(pr)) return false;
+  if (q && !(r.tenantName.toLowerCase().includes(q) || r.submittedBy.toLowerCase().includes(q))) return false;
+  return true;
+}
+const inWeek = (r, w) => w === 'all' || weekStart(r.jiraCreatedDate) === w;
+
+/* ---- KPIs ---- */
+function renderKPIs(rows, week) {
+  const n = rows.length, users = sum(rows.map(r => r.usersAdded)), v2 = rows.filter(r => r.environment === 'V2').length;
+  const appCounts = LISTS.app.map(a => rows.filter(r => r.application === a).length);
+  let badge = '', note = 'All weeks combined';
+  if (week !== 'all') {
+    const prev = ONBOARDING_DATA.filter(r => matches(r) && weekStart(r.jiraCreatedDate) === addDays(week, -7)).length;
+    if (!prev) { badge = '<span class="badge flat">no prior week</span>'; note = 'Nothing to compare against'; }
+    else {
+      const p = Math.round((n - prev) / prev * 100);
+      badge = `<span class="badge ${p > 0 ? 'up' : p < 0 ? 'down' : 'flat'}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p}% WoW</span>`;
+      note = `vs ${prev} the previous week`;
+    }
+  }
+  $('#k1').innerHTML = n + badge; $('#k1n').textContent = note;
+  $('#k2').textContent = appCounts.join(' / ');
+  $('#k2n').textContent = LISTS.app.join(' / ');
+  $('#k3').textContent = users.toLocaleString();
+  $('#k3n').textContent = n ? `Avg ${(users / n).toFixed(1)} users per tenant` : 'No data';
+  $('#k4').textContent = (n ? Math.round(v2 / n * 100) : 0) + '%';
+  $('#k4n').textContent = `${v2} on V2 / ${n - v2} on V1`;
+}
+
+/* ---- Chart 1: grouped SVG bars (Application x Environment) ---- */
+function renderChart1(rows) {
+  const apps = LISTS.app, envs = LISTS.env, col = ['var(--v1)', 'var(--v2)', '#0f9d6b', '#d98a00'];
+  const c = apps.map(a => envs.map(e => rows.filter(r => r.application === a && r.environment === e).length));
+  const max = Math.max(1, ...c.flat());
+  const top = max <= 4 ? 4 : Math.ceil(max / 2) * 2;
+  const ticks = top <= 4 ? [0,1,2,3,4] : [0, top / 2, top];
+  const y0 = 230, H = 200, y = v => y0 - v / top * H;
+  const gw = 410 / apps.length, bw = Math.min(56, (gw - 24) / envs.length);
+  let s = `<svg viewBox="0 0 460 260" role="img" aria-label="Onboardings by application and environment">`;
+  ticks.forEach(t => { s += `<line x1="40" x2="450" y1="${y(t)}" y2="${y(t)}" stroke="#e4e8f0"/><text x="32" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
+  apps.forEach((a, i) => {
+    const gx = 40 + i * gw, start = gx + (gw - (bw * envs.length + 8 * (envs.length - 1))) / 2;
+    envs.forEach((e, j) => {
+      const val = c[i][j], x = start + j * (bw + 8), yy = y(val);
+      s += `<rect class="bar" x="${x}" y="${yy}" width="${bw}" height="${y0 - yy}" rx="5" fill="${col[j % col.length]}" data-tip="${esc(a)} · ${esc(e)}: ${val} tenant${val === 1 ? '' : 's'}"/>`;
+      s += `<text class="vt" x="${x + bw / 2}" y="${yy - 6}" text-anchor="middle">${val}</text>`;
+    });
+    s += `<text x="${gx + gw / 2}" y="252" text-anchor="middle" style="font-weight:700;fill:var(--ink)">${esc(a)}</text>`;
+  });
+  $('#chart1').innerHTML = s + '</svg>';
+}
+
+/* ---- Chart 2: horizontal bars ---- */
+function hbars(items, color, tipFn) {
+  if (!items.length) return '<div class="empty">No data</div>';
+  const max = Math.max(...items.map(i => i[1]), 1);
+  return items.map(([l, v]) => `<div class="hb" data-tip="${esc(tipFn(l, v))}"><span class="hl">${esc(l)}</span><div class="ht"><div class="hf" style="width:${v / max * 100}%;background:${color}"></div></div><b>${v}</b></div>`).join('');
+}
+function renderChart2(rows) {
+  const p = {}, u = {};
+  LISTS.priv.forEach(x => { p[x] = 0; });
+  rows.forEach(r => {
+    r.privilegesAssigned.forEach(x => { p[x] = (p[x] || 0) + 1; });
+    u[r.submittedBy] = (u[r.submittedBy] || 0) + r.usersAdded;
+  });
+  const n = rows.length, sortDesc = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  $('#chart2a').innerHTML = hbars(sortDesc(p), 'var(--v2)', (l, v) => `${l}: assigned in ${v} of ${n} tenants (${n ? Math.round(v / n * 100) : 0}%)`);
+  $('#chart2b').innerHTML = hbars(sortDesc(u), 'var(--green)', (l, v) => `${l}: ${v} users provisioned`);
+}
+
+/* ---- Table ---- */
+function renderTable(rows) {
+  const k = state.sortKey, d = state.dir;
+  const sorted = [...rows].sort((a, b) => {
+    const x = a[k], y = b[k];
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d;
+  });
+  $('#tbody').innerHTML = sorted.length ? sorted.map(r => `<tr>
+    <td><strong>${esc(r.tenantName)}</strong></td>
+    <td><span class="pill ${r.environment === 'V2' ? 'v2' : 'v1'}">${esc(r.environment)}</span></td>
+    <td><span class="app">${esc(r.application)}</span></td>
+    <td>${esc(r.submittedBy)}</td>
+    <td>${fmt(r.jiraCreatedDate, true)}</td>
+    <td class="n">${r.usersAdded}</td>
+    <td>${r.privilegesAssigned.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</td>
+  </tr>`).join('') : '<tr><td colspan="7" class="empty">No records match the current filters.</td></tr>';
+  document.querySelectorAll('th.s').forEach(th => {
+    th.querySelector('.ar').textContent = th.dataset.k === k ? (d === 1 ? '▲' : '▼') : '';
+  });
+  $('#count').textContent = `Showing ${rows.length} of ${ONBOARDING_DATA.length} total records`;
+}
+
+/* ---- Master render ---- */
+function render() {
+  const week = $('#fWeek').value;
+  const rows = ONBOARDING_DATA.filter(r => matches(r) && inWeek(r, week));
+  $('#period').textContent = week === 'all' ? 'Report period: all weeks' : `Report week: ${fmt(week)} – ${fmt(addDays(week, 6), true)}`;
+  renderKPIs(rows, week); renderChart1(rows); renderChart2(rows); renderTable(rows);
+}
+
+/* ---- Events ---- */
+['fWeek', 'fEnv', 'fApp', 'fPriv'].forEach(id => $('#' + id).addEventListener('change', render));
+$('#fSearch').addEventListener('input', render);
+document.querySelectorAll('th.s').forEach(th => th.addEventListener('click', () => {
+  const k = th.dataset.k;
+  if (state.sortKey === k) state.dir *= -1; else { state.sortKey = k; state.dir = k === 'tenantName' ? 1 : -1; }
+  render();
+}));
+
+/* Tooltips (shared by SVG bars and CSS bars) */
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 270) + 'px';
+  tip.style.top = (e.clientY + 16) + 'px';
+});
+
+/* Copy JSON template */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 2000); }
+$('#copyBtn').addEventListener('click', () => {
+  const template = JSON.stringify([
+    {tenantName:"Example Client A", environment:"V2", application:"Upfront Income", submittedBy:"Your Name", jiraCreatedDate:"2026-12-01", usersAdded:25, privilegesAssigned:["Admin","Manager"]},
+    {tenantName:"Example Client B", environment:"V1", application:"Broker Portal", submittedBy:"Teammate Name", jiraCreatedDate:"2026-12-02", usersAdded:5, privilegesAssigned:["Access Manager","NQM User"]}
+  ], null, 2);
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = template; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('JSON template copied'); } catch (e) { toast('Copy failed'); } ta.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(template).then(() => toast('JSON template copied'), fallback);
+  else fallback();
+});
+
+render();
+</script>
+</body>
+</html>
